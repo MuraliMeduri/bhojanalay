@@ -8,6 +8,16 @@
         .logo { display: block; max-width: 180px; height: auto; margin: 0 0 20px 0; }
         .btn { background: #d9534f; color: white; padding: 10px 15px; border: none; cursor: pointer; border-radius: 5px; }
         .card { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .cart-box { border: 1px solid #e0dfd8; padding: 15px; margin-bottom: 20px; border-radius: 10px; background: #fff9f0; }
+        .cart-item { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-bottom: 12px; }
+        .cart-item-name { font-weight: 600; }
+        .quantity-controls { display: inline-flex; align-items: center; gap: 6px; }
+        .quantity-controls button { width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 16px; }
+        .cart-total { font-weight: bold; margin-top: 12px; }
+        .cart-form input, .cart-form textarea { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #dcd7c9; border-radius: 6px; }
+        .cart-form label { font-size: 0.95rem; margin-bottom: 4px; display: block; }
+        .small-text { color: #555; font-size: 0.95rem; }
+        .cart-empty { color: #777; font-style: italic; }
     </style>
 </head>
 <body>
@@ -15,6 +25,8 @@
     <h1>Bhojanalay Cloud Kitchen</h1>
     <p>Traditional Taste, Digital Convenience.</p>
     <p><a href="menu.html">View our full menu with images</a></p>
+
+    <p>Tip: this page can fetch the live data straight from your running Python script!</p>
 
     <section class="intro card">
         <h2>Welcome to Bhojanalay</h2>
@@ -46,6 +58,22 @@
         <div id="menu-container">Loading hot food...</div>
     </div>
 
+    <section id="cart-section" class="cart-box card">
+        <h3>Your Cart</h3>
+        <div id="cart-items"></div>
+        <div id="cart-total" class="cart-total"></div>
+        <div id="cart-message" class="small-text"></div>
+        <div class="cart-form">
+            <label for="customer_name">Name</label>
+            <input type="text" id="customer_name" placeholder="Your name">
+            <label for="phone">Phone</label>
+            <input type="text" id="phone" placeholder="Phone number">
+            <label for="delivery_address">Delivery address</label>
+            <textarea id="delivery_address" rows="3" placeholder="Frisco, TX"></textarea>
+            <button class="btn" onclick="checkoutCart()">Checkout Cart</button>
+        </div>
+    </section>
+
     <footer class="card">
         <h3>Contact</h3>
         <p>Email: hello@bhojanalay.com</p>
@@ -54,41 +82,159 @@
     </footer>
 
     <script>
-        // Fetch data instantly from your Python server
+        // Fetch live data straight from your running Python script
+        let menuData = [];
+        const cart = {};
+
         async function fetchMenu() {
             try {
-                const response = await fetch('http://127.0.0');
+                const response = await fetch('/menu');
                 const data = await response.json();
-                let html = '';
-                data.menu.forEach(item => {
-                    html += `<div class="card">
-                        <strong>${item.name}</strong> - $${item.price}<br>
-                        <button class="btn" onclick="orderFood(${item.id})">Order Now</button>
-                    </div>`;
-                });
-                document.getElementById('menu-container').innerHTML = html;
+                menuData = data.menu;
+                renderMenu();
             } catch (err) {
                 document.getElementById('menu-container').innerHTML = "Kitchen is resting right now.";
             }
         }
-        
+
+        function renderMenu() {
+            if (!menuData.length) {
+                document.getElementById('menu-container').innerHTML = "No menu items available right now.";
+                return;
+            }
+            let html = '';
+            menuData.forEach(item => {
+                html += `<div class="card">
+                        <strong>${item.name}</strong> - $${item.price}<br>
+                        <button class="btn" onclick="addToCart(${item.id})">Add to Cart</button>
+                        <button class="btn" style="margin-left:10px;background:#5cb85c;" onclick="orderFood(${item.id})">Order Now</button>
+                    </div>`;
+            });
+            document.getElementById('menu-container').innerHTML = html;
+        }
+
+        function renderCart() {
+            const cartItems = Object.values(cart);
+            const itemsElement = document.getElementById('cart-items');
+            const totalElement = document.getElementById('cart-total');
+            const messageElement = document.getElementById('cart-message');
+            if (!cartItems.length) {
+                itemsElement.innerHTML = '<div class="cart-empty">Your cart is empty. Add items to begin.</div>';
+                totalElement.textContent = '';
+                messageElement.textContent = '';
+                return;
+            }
+
+            let total = 0;
+            let html = '';
+            cartItems.forEach(item => {
+                total += item.price * item.quantity;
+                html += `<div class="cart-item">
+                        <div>
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="small-text">$${item.price} x ${item.quantity}</div>
+                        </div>
+                        <div class="quantity-controls">
+                            <button onclick="changeQuantity(${item.id}, -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="changeQuantity(${item.id}, 1)">+</button>
+                            <button onclick="removeFromCart(${item.id})" style="background:#888; margin-left:8px;">×</button>
+                        </div>
+                    </div>`;
+            });
+            itemsElement.innerHTML = html;
+            totalElement.textContent = `Total: $${total.toFixed(2)}`;
+            messageElement.textContent = 'Enter your details and click Checkout Cart.';
+        }
+
+        function addToCart(itemId) {
+            const item = menuData.find(menuItem => menuItem.id === itemId);
+            if (!item) return;
+            if (!cart[itemId]) {
+                cart[itemId] = { ...item, quantity: 0 };
+            }
+            cart[itemId].quantity += 1;
+            renderCart();
+        }
+
+        function changeQuantity(itemId, delta) {
+            if (!cart[itemId]) return;
+            cart[itemId].quantity += delta;
+            if (cart[itemId].quantity <= 0) {
+                delete cart[itemId];
+            }
+            renderCart();
+        }
+
+        function removeFromCart(itemId) {
+            delete cart[itemId];
+            renderCart();
+        }
+
+        async function checkoutCart() {
+            const cartItems = Object.values(cart);
+            if (!cartItems.length) {
+                alert('Please add at least one item to the cart before checkout.');
+                return;
+            }
+            const customer_name = document.getElementById('customer_name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const delivery_address = document.getElementById('delivery_address').value.trim();
+            if (!customer_name || !phone || !delivery_address) {
+                alert('Please provide your name, phone, and delivery address.');
+                return;
+            }
+            const orderPayload = {
+                customer_name,
+                phone,
+                delivery_address,
+                items: cartItems.map(item => ({ menu_item_id: item.id, quantity: item.quantity }))
+            };
+            try {
+                const response = await fetch('/order/place', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderPayload)
+                });
+                const resData = await response.json();
+                if (response.ok && resData.order) {
+                    let emailNote = '';
+                    if (resData.email_status === 'failed') {
+                        emailNote = `\nEmail delivery failed: ${resData.email_error || 'unknown error'}`;
+                    }
+                    alert(`Success! Order ID: ${resData.order.order_id}. Status: ${resData.order.status}${emailNote}`);
+                    Object.keys(cart).forEach(id => delete cart[id]);
+                    renderCart();
+                } else {
+                    alert(`Order failed: ${resData.detail || resData.message || 'Unknown error'}`);
+                }
+            } catch (err) {
+                alert('Unable to submit order right now. Please try again in a moment.');
+            }
+        }
+
         async function orderFood(itemId) {
             const sampleOrder = {
                 customer_name: "Raju",
                 phone: "9876543210",
-                delivery_address: "Madhapur, Hyderabad",
+                delivery_address: "Frisco, TX",
                 items: [{ menu_item_id: itemId, quantity: 1 }]
             };
-            const response = await fetch('http://127.0.0', {
+            const response = await fetch('/order/place', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(sampleOrder)
             });
             const resData = await response.json();
-            alert(`Success! Order ID: ${resData.order.order_id}. Status: ${resData.order.status}`);
+            let emailNote = '';
+            if (resData.email_status === 'failed') {
+                emailNote = `\nEmail delivery failed: ${resData.email_error || 'unknown error'}`;
+            }
+            alert(`Success! Order ID: ${resData.order.order_id}. Status: ${resData.order.status}${emailNote}`);
         }
 
         fetchMenu();
+        renderCart();
     </script>
 </body>
 </html>
