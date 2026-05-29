@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bhojanalay Cloud Kitchen</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background-color: #fcfbf7; }
+        .logo { display: block; max-width: 180px; height: auto; margin: 0 0 20px 0; }
+        .btn { background: #d9534f; color: white; padding: 10px 15px; border: none; cursor: pointer; border-radius: 5px; }
+        .card { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <img class="logo" src="assets/img/Bhojanalay_logo.png" alt="Bhojanalay logo">
+    <h1>Bhojanalay Cloud Kitchen</h1>
+    <p>Traditional Taste, Digital Convenience.</p>
+    <p><a href="menu.html">View our full menu with images</a></p>
+
+    <section class="intro card">
+        <h2>Welcome to Bhojanalay</h2>
+        <p>We bring authentic home-style Indian meals straight to your doorstep. Every dish is cooked fresh using premium ingredients and traditional recipes crafted by our kitchen team.</p>
+        <p>From comforting curries to crispy snacks, Bhojanalay is built for busy food lovers in Frisco who want quality, speed, and flavor in every order.</p>
+    </section>
+
+    <section class="highlights card">
+        <h3>Why Choose Us?</h3>
+        <ul>
+            <li>Freshly prepared daily</li>
+            <li>Fast doorstep delivery</li>
+            <li>Local favorites with modern convenience</li>
+            <li>Easy online ordering from your browser</li>
+        </ul>
+    </section>
+
+    <section class="order-instructions card">
+        <h3>How to Order</h3>
+        <ol>
+            <li>Browse the menu below.</li>
+            <li>Click any item's Order Now button.</li>
+            <li>Confirm your delivery details and enjoy your meal.</li>
+        </ol>
+    </section>
+    
+    <div id="menu-section">
+        <h3>Today's Special Menu</h3>
+        <div id="menu-container">Loading hot food...</div>
+    </div>
+
+    <footer class="card">
+        <h3>Contact</h3>
+        <p>Email: hello@bhojanalay.com</p>
+        <p>Phone: 98765 43210</p>
+        <p>Serving delicious meals across Frisco.</p>
+    </footer>
+
+    <script>
+        // Fetch data instantly from your Python server
+        async function fetchMenu() {
+            try {
+                const response = await fetch('http://127.0.0');
+                const data = await response.json();
+                let html = '';
+                data.menu.forEach(item => {
+                    html += `<div class="card">
+                        <strong>${item.name}</strong> - $${item.price}<br>
+                        <button class="btn" onclick="orderFood(${item.id})">Order Now</button>
+                    </div>`;
+                });
+                document.getElementById('menu-container').innerHTML = html;
+            } catch (err) {
+                document.getElementById('menu-container').innerHTML = "Kitchen is resting right now.";
+            }
+        }
+        
+        async function orderFood(itemId) {
+            const sampleOrder = {
+                customer_name: "Raju",
+                phone: "9876543210",
+                delivery_address: "Madhapur, Hyderabad",
+                items: [{ menu_item_id: itemId, quantity: 1 }]
+            };
+            const response = await fetch('http://127.0.0', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(sampleOrder)
+            });
+            const resData = await response.json();
+            alert(`Success! Order ID: ${resData.order.order_id}. Status: ${resData.order.status}`);
+        }
+
+        fetchMenu();
+    </script>
+</body>
+</html>

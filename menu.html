@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bhojanalay Menu</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 20px; background-color: #fcfbf7; }
+        header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+        .logo { max-width: 140px; height: auto; }
+        .btn-link { background: #d9534f; color: white; padding: 10px 15px; border: none; text-decoration: none; border-radius: 5px; display: inline-block; }
+        .section-title { margin-top: 0; }
+        .menu-grid { display: grid; gap: 20px; }
+        .menu-card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .menu-card h3 { margin: 0 0 10px; }
+        .menu-card p { margin: 0 8px 0; }
+        .menu-image { width: 100%; max-width: 100%; border-radius: 14px; margin-bottom: 12px; }
+        .menu-item-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header>
+        <img class="logo" src="assets/img/Bhojanalay_logo.png" alt="Bhojanalay logo">
+        <div>
+            <h1 class="section-title">Bhojanalay Menu</h1>
+            <p>Explore our Frisco favorites with tasty, chef-curated dishes.</p>
+        </div>
+    </header>
+
+    <a class="btn-link" href="index.html">Back to Home</a>
+
+    <section class="menu-grid">
+        <article class="menu-card">
+            <svg class="menu-image" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="200" rx="20" fill="#f6bd60" />
+                <circle cx="160" cy="100" r="48" fill="#ffffff" opacity="0.9" />
+                <text x="160" y="110" font-family="Arial" font-size="32" text-anchor="middle" fill="#6b4226">Dosa</text>
+            </svg>
+            <h3>Masala Dosa</h3>
+            <p>Crispy rice pancake stuffed with spiced potatoes and served with coconut chutney and sambar.</p>
+            <div class="menu-item-meta"><span>$220</span><span>South Indian</span></div>
+        </article>
+
+        <article class="menu-card">
+            <svg class="menu-image" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="200" rx="20" fill="#f08a5d" />
+                <circle cx="160" cy="100" r="48" fill="#ffffff" opacity="0.9" />
+                <text x="160" y="110" font-family="Arial" font-size="28" text-anchor="middle" fill="#6b4226">Chicken</text>
+            </svg>
+            <h3>Butter Chicken</h3>
+            <p>Rich, creamy tomato curry with tender chicken pieces and authentic Indian spices.</p>
+            <div class="menu-item-meta"><span>$320</span><span>Main Course</span></div>
+        </article>
+
+        <article class="menu-card">
+            <svg class="menu-image" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="200" rx="20" fill="#b2dfdb" />
+                <circle cx="160" cy="100" r="48" fill="#ffffff" opacity="0.9" />
+                <text x="160" y="110" font-family="Arial" font-size="26" text-anchor="middle" fill="#2e7d32">Paneer</text>
+            </svg>
+            <h3>Paneer Tikka</h3>
+            <p>Char-grilled cottage cheese cubes marinated in yogurt, smoky spices, and herbs.</p>
+            <div class="menu-item-meta"><span>$280</span><span>Vegetarian</span></div>
+        </article>
+
+        <article class="menu-card">
+            <svg class="menu-image" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="200" rx="20" fill="#6a5acd" />
+                <circle cx="160" cy="100" r="48" fill="#ffffff" opacity="0.9" />
+                <text x="160" y="110" font-family="Arial" font-size="24" text-anchor="middle" fill="#ffffff">Naan</text>
+            </svg>
+            <h3>Garlic Naan</h3>
+            <p>Soft, buttery flatbread topped with garlic and cilantro, perfect for dipping.</p>
+            <div class="menu-item-meta"><span>$95</span><span>Bread</span></div>
+        </article>
+    </section>
+</body>
+</html>
